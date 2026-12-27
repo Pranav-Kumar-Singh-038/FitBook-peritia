@@ -1,0 +1,106 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+
+env:
+  PUB_SUMMARY_ONLY: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: "zulu"
+          java-version: "17"
+
+      - name: Setup pinned Flutter SDK
+        run: |
+          chmod +x flutter/bin/*
+          echo "$GITHUB_WORKSPACE/flutter/bin" >> "$GITHUB_PATH"
+          flutter/bin/flutter config --no-analytics
+          flutter/bin/flutter --version
+
+      - name: Install dependencies
+        run: flutter/bin/flutter pub get --enforce-lockfile
+
+      - name: Analyze
+        run: flutter/bin/flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter/bin/flutter test
+
+      - name: Build debug APK
+        run: flutter/bin/flutter build apk --debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fitbook-debug-apk
+          if-no-files-found: error
+          retention-days: 14
+          path: build/app/outputs/flutter-apk/app-debug.apk
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          VERSION=$(sed -n 's/^version: \([^+]*\)+.*/\1/p' pubspec.yaml)
+          BUILD=$(sed -n 's/^version: [^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+          TAG="v${VERSION}-b${BUILD}"
+          TITLE="FitBook ${VERSION} (build ${BUILD})"
+
+          NOTES_FILE="release-notes/current.txt"
+          if [ ! -s "$NOTES_FILE" ]; then
+            echo "Automated debug build of FitBook ${VERSION}+${BUILD}." > /tmp/release-notes.md
+          else
+            {
+              cat "$NOTES_FILE"
+              printf '\n\n---\nAutomated debug build from `main` at commit `%s`.\n' "$COMMIT_SHA"
+            } > /tmp/release-notes.md
+          fi
+
+          if gh release view "$TAG" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/app/outputs/flutter-apk/app-debug.apk --repo "$REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$REPOSITORY" --title "$TITLE" --notes-file /tmp/release-notes.md
+          else
+            gh release create "$TAG" build/app/outputs/flutter-apk/app-debug.apk \
+              --repo "$REPOSITORY" \
+              --target "$COMMIT_SHA" \
+              --title "$TITLE" \
+              --notes-file /tmp/release-notes.md
+          fi
+
+      - name: Publish release metadata
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          VERSION=$(sed -n 's/^version: \([^+]*\)+.*/\1/p' pubspec.yaml)
+          BUILD=$(sed -n 's/^version: [^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+          TAG="v${VERSION}-b${BUILD}"
+          gh release edit "$TAG" --repo "$REPOSITORY" --latest

@@ -1,67 +1,47 @@
 <div align="center">
   <img src="docs/readme-icon.png" alt="FitBook app icon" width="112" />
 
-# FitBook
+# FitBook (Fork)
 
-Graph your eating habits with ease!
+Track your calories — completely offline!
 
-<p>
-  <a href="https://github.com/brandonp2412/FitBook/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/brandonp2412/fitbook?style=for-the-badge&logoColor=a0cafd&labelColor=a0cafd&color=111418"></a>
-  <a href="https://github.com/brandonp2412/FitBook/releases"><img alt="Release downloads" src="https://img.shields.io/github/downloads/brandonp2412/FitBook/total.svg?style=for-the-badge&logoColor=a0cafd&labelColor=a0cafd&color=111418"></a>
-</p>
-
-<p>
-  <a href="https://play.google.com/store/apps/details?id=com.presley.fit_book"><img alt="Get it on Google Play" style="height: 80px !important" src="./docs/get-it-on-google-play.png"></a>
-  <a href="https://f-droid.org/packages/com.presley.fit_book"><img src="./docs/get-it-on-fdroid.png" alt="Get it on F-Droid" style="height: 80px !important"></a>
-  <a href="https://apps.microsoft.com/detail/FitBook%20-%20Calorie%20tracker/9PJJVF8507G0?mode=direct"><img alt="Download FitBook from the Microsoft Store" src="./docs/download-msstore.svg" style="height: 80px !important"></a>
-</p>
+<a href="https://github.com/Pranav-Kumar-Singh-038/FitBook-peritia/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Pranav-Kumar-Singh-038/FitBook-peritia?style=for-the-badge&logoColor=a0cafd&labelColor=a0cafd&color=111418"></a>
+<a href="https://github.com/Pranav-Kumar-Singh-038/FitBook-peritia/releases"><img alt="Release downloads" src="https://img.shields.io/github/downloads/Pranav-Kumar-Singh-038/FitBook-peritia/total.svg?style=for-the-badge&logoColor=a0cafd&labelColor=a0cafd&color=111418"></a>
 </div>
 
-## Features
+Personal Android fork of [FitBook](https://github.com/brandonp2412/FitBook) by Brandon Dick.
 
-- 🔌 **Offline**: Internet is completely optional.
-- 🍏 **Foods**: FitBook ships with over 7 thousand foods (sourced from the [CORGIS Dataset Project](https://corgis-edu.github.io/corgis/csv/food/)).
-- 🍇 **OpenFoodFacts**: Scan barcodes & search for foods with [OpenFoodFacts](https://world.openfoodfacts.org/).
-- 📈 **Graphs**: Plot your diet macros over time.
+## Releases
 
-## Screenshots
+Every push to `main` builds a debug APK and publishes it to the
+[Releases](https://github.com/Pranav-Kumar-Singh-038/FitBook-peritia/releases) page.
+Download the latest `app-debug.apk` from the latest release and install it on an Android device.
 
-<p align="center">
-  <img alt="FitBook diary screen listing foods and calories consumed during the day" src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png" style="height: 667px !important;">
-  <img alt="FitBook calories graph showing daily calorie totals and goals over time" src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png" style="height: 667px !important;">
-  <img alt="FitBook settings screen with appearance, diary, food, weight, tabs, and data options" src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_en-US.png" style="height: 667px !important;">
-  <img alt="FitBook food screen listing diary entries with calorie values" src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_en-US.png" style="height: 667px !important;">
-</p>
-<p align="center">
-  <img alt="FitBook weight history screen showing recorded weights over several dates" src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_en-US.png" style="height: 667px !important;">
-  <img alt="FitBook add weight screen with weight, unit, date, and save controls" src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_en-US.png" style="height: 667px !important;">
-  <img alt="FitBook edit food screen showing nutrition fields for Coca-Cola" src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_en-US.png" style="height: 667px !important;">
-  <img alt="FitBook add diary entry screen for searching and selecting foods" src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_en-US.png" style="height: 667px !important;">
-</p>
+## Build & Install
 
-[Browse all screenshots (phone, tablets and desktop)](https://brandonp2412.github.io/FitBook/screenshots/)
+Requirements: Git, JDK 17, Android SDK (platform tools + build tools), and `adb` for device installation.
 
-## Donations
+```bash
+git clone --recursive https://github.com/Pranav-Kumar-Singh-038/FitBook-peritia.git
+cd FitBook-peritia
 
-Contributing to this project helps us keep adding awesome features!
+flutter/bin/flutter pub get --enforce-lockfile
+flutter/bin/flutter build apk --debug
 
-- Bitcoin `bc1qzlte8featxzf7xvtp3rjv7qqtwkgpup8hu85gp`
-- Monero (XMR) `85tmLfWKbpd8nxQnUY878DDuFjmfcoCFXPWR7XYKLHBSbDZV8wxgoKYUtHtq1kHWJg4m14sdBXhYuUSbxEDA29d19XuREL5`
-- [GitHub sponsor](https://github.com/sponsors/brandonp2412)
+# Install on a connected phone
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb shell am start -n com.presley.fit_book/.MainActivity
+```
 
-## Installation
+Run the CI checks locally:
 
-To install the app, follow these steps:
+```bash
+flutter/bin/flutter analyze --no-fatal-infos
+flutter/bin/flutter test
+```
 
-1. Clone the repository: `git clone --recursive https://github.com/brandonp2412/FitBook fitbook`
-2. Navigate into the project directory: `cd fitbook`
-3. Install dependencies: `flutter pub get`
-4. Run the app: `flutter run`
-
-## Contributing
-
-All issues and pull requests are welcome. We don't mind what variable names you pick, where you place your commas, or how many spaces you use.
+The Android pipeline is defined in [`.github/workflows/android.yml`](.github/workflows/android.yml).
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License — see [LICENSE.md](LICENSE.md) for details.
